@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Bluetooth Control</title>
+</head>
+<body>
+  <h1>Bluetooth ON/OFF</h1>
+  <button onclick="connect()">Connect</button>
+  <button onclick="sendData('1')">ON</button>
+  <button onclick="sendData('0')">OFF</button>
+
+  <script>
+    let bluetoothDevice;
+    let characteristic;
+
+    async function connect() {
+      try {
+        bluetoothDevice = await navigator.bluetooth.requestDevice({
+          filters: [{ namePrefix: 'HC' }], // HC-05/06 name prefix
+          optionalServices: [0xFFE0] // Serial service
+        });
+        const server = await bluetoothDevice.gatt.connect();
+        const service = await server.getPrimaryService(0xFFE0);
+        characteristic = await service.getCharacteristic(0xFFE1);
+        alert('Connected!');
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    async function sendData(value) {
+      if (!characteristic) return;
+      const encoder = new TextEncoder();
+      await characteristic.writeValue(encoder.encode(value));
+    }
+  </script>
+</body>
+</html>
